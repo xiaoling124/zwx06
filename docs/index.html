@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>豪华新年祝福贺卡</title>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.132.2/build/three.min.js"></script>
+    <style type="text/css">
+        body {
+            margin: 0;
+            overflow: hidden;
+            background: linear-gradient(to bottom, #c8102e, #8a0c21);
+            font-family: "Arial", "Microsoft YaHei", sans-serif;
+        }
+        .card {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background-color: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            color: gold;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 100%;
+            z-index: 1;
+        }
+        h1 {
+            font-size: 2.8rem;
+            margin-bottom: 15px;
+            text-shadow: 0 2px 8px rgba(255, 215, 0, 0.8);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+        @keyframes glow {
+            from { text-shadow: 0 2px 4px rgba(255, 215, 0, 0.5); }
+            to { text-shadow: 0 2px 12px rgba(255, 215, 0, 0.9); }
+        }
+        p {
+            font-size: 1.3rem;
+            margin-bottom: 10px;
+        }
+        .btn {
+            background-color: gold;
+            color: #c8102e;
+            border: none;
+            padding: 12px 25px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 8px rgba(255, 215, 0, 0.3);
+        }
+        .btn:hover {
+            transform: scale(1.08);
+            box-shadow: 0 6px 15px rgba(255, 215, 0, 0.5);
+        }
+        .audio-btn {
+            position: absolute;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background-color: rgba(255, 215, 0, 0.2);
+            border: 2px solid gold;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: gold;
+            cursor: pointer;
+            z-index: 2;
+            transition: all 0.3s ease;
+        }
+        .audio-btn:hover {
+            background-color: rgba(255, 215, 0, 0.5);
+            transform: scale(1.1);
+        }
+    </style>
+</head>
+<body>
+    <div class="card">
+        <h1 id="zh">恭賀新禧</h1>
+        <p id="pinyin">gōng hè xīn xǐ</p>
+        <p id="english">(Congratulations and Happy New Year)</p>
+        <button class="btn" id="changeBtn">换一句</button>
+    </div>
+    <div class="audio-btn" id="audioBtn">🔊</div>
+    <audio id="bgMusic" loop>
+        <source src="https://assets.mixkit.co/music/preview/mixkit-chinese-new-year-ambience-951.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        // 初始化烟花场景
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(75, window.innerWidth / window.innerHeight, 0.1, 1000);
+        const renderer = new THREE.WebGLRenderer({ alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        document.body.appendChild(renderer.domElement);
+
+        // 烟花粒子材质
+        const particleMaterial = new THREE.PointsMaterial({
+            color: 0xffffff,
+            size: 2,
+            transparent: true,
+            opacity: 0.8
+        });
+        const particles = new THREE.Group();
+        scene.add(particles);
+
+        // 生成随机烟花
+        function createFirework() {
+            const geometry = new THREE.BufferGeometry();
+            const vertices = [];
+            const color = new THREE.Color(Math.random() * 0.5 + 0.5, Math.random() * 0.5 + 0.5, Math.random() * 0.5 + 0.5);
+            particleMaterial.color = color;
+            for (let i = 0; i < 500; i++) {
+                const x = (Math.random() - 0.5) * 20;
+                const y = (Math.random() - 0.5) * 20;
+                const z = (Math.random() - 0.5) * 20;
+                vertices.push(x, y, z);
+            }
+            geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+           const firework = new THREE.Points(geometry, particleMaterial.clone());
+             firework.position.set(
+                 Math.random() * window.innerWidth - window.innerWidth / 2,
+                 Math.random() * window.innerHeight - window.innerHeight / 2,
+                 -100
+             );
+             firework.scale.set(0.1, 0.1, 0.1);
+             particles.add(firework);
+             return firework;
+         }
+         // 烟花动画
+         function animateFirework() {
+             particles.children.forEach((firework, index) => {
+                 firework.scale.multiplyScalar(1.02);
+                 firework.material.opacity = Math.max(0, firework.material.opacity - 0.01);
+                 if (firework.material.opacity <= 0) {
+                     particles.remove(firework);
+                     if (index % 5 === 0) {
+                         createFirework();
+                     }
+                 }
+             });
+             if (particles.children.length < 10) {
+                 createFirework();
+             }
+             renderer.render(scene, camera);
+             requestAnimationFrame(animateFirework);
+         }
+         animateFirework();
+         // 祝福数据
+         const zh = [
+             "恭賀新禧",
+             "心想事成",
+             "新年快樂",
+             "萬事如意",
+             "財源滾滾",
+             "身體健康",
+             "鴻運當頭",
+             "福星高照"
+         ];
+         const pinyin = [
+             "gōng hè xīn xǐ",
+             "xīn xiǎng shì chéng",
+             "xīn nián kuài lè",
+             "wàn shì rú yì",
+             "cái yuán gǔn gǔn",
+             "shēn tǐ jiàn kāng",
+             "hóng yùn dāng tóu",
+             "fú xīng gāo zhào"
+         ];
+         const english = [
+             "(Congratulations and Happy New Year)",
+             "(May all your wishes come true)",
+             "(Happy New Year)",
+             "(May everything go as you wish)",
+             "(May wealth come pouring in)",
+             "(Wishing you good health)",
+             "(May good luck be with you)",
+             "(May the lucky star shine brightly upon you)"
+         ];
+         const zhEl = document.getElementById('zh');
+         const pinyinEl = document.getElementById('pinyin');
+         const englishEl = document.getElementById('english');
+         const changeBtn = document.getElementById('changeBtn');
+         // 随机显示祝福
+         function showRandomWish() {
+             const random = Math.floor(Math.random() * zh.length);
+             zhEl.textContent = zh[random];
+             pinyinEl.textContent = pinyin[random];
+             englishEl.textContent = english[random];
+         }
+         showRandomWish();
+         changeBtn.addEventListener('click', showRandomWish);
+         // 音乐控制
+         const audioBtn = document.getElementById('audioBtn');
+         const bgMusic = document.getElementById('bgMusic');
+         audioBtn.addEventListener('click', () => {
+             if (bgMusic.paused) {
+                 bgMusic.play();
+                 audioBtn.innerHTML = '🔇';
+             } else {
+                 bgMusic.pause();
+                 audioBtn.innerHTML = '🔊';
+             }
+         });
+         // 窗口 resize 处理
+         window.addEventListener('resize', () => {
+             camera.aspect = window.innerWidth / window.innerHeight;
+             camera.updateProjectionMatrix();
+             renderer.setSize(window.innerWidth, window.innerHeight);
+         });
+</script>
+</body>
+</html>
